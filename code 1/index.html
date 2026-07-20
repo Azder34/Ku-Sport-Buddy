@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KU Sport Buddy</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        ku: {
+                            light: '#008B6B',
+                            DEFAULT: '#006633', // Official-ish KU Green
+                            dark: '#004d26',
+                            neon: '#00e676', // For accents
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        /* Custom CSS enhancements over Tailwind */
+        .bento-card {
+            @apply bg-white/70 backdrop-blur-xl border border-gray-100 rounded-2xl p-6 shadow-sm;
+        }
+
+        .view-section {
+            display: none;
+        }
+        .view-section.active {
+            display: flex;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        .animate-slide-up {
+            animation: slideUp 0.4s ease-out forwards;
+        }
+
+        /* Modal specific */
+        .modal-show {
+            display: flex !important;
+        }
+
+        /* Custom Scrollbar for neatness */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-gray-900 font-sans antialiased h-screen flex overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-[#2b3035] flex flex-col z-20 shadow-xl relative text-gray-300">
+        <!-- Header Section -->
+        <div class="p-4 border-b border-[#3b4248] flex flex-row items-center justify-start">
+            <div class="flex flex-row items-center gap-2">
+                <img src="ku1.png" alt="" class="h-7 w-auto object-contain shrink-0 block mt-0.5">
+                <h1
+                    class="text-lg font-black tracking-tight leading-none m-0 p-0 flex items-center gap-1 uppercase drop-shadow-sm">
+                    <span class="text-white">Sport</span>
+                    <span class="text-[#00b06b]">Buddy</span>
+                </h1>
+            </div>
+        </div>
+        <nav class="flex-1 py-4">
+            <button onclick="navigate('booking')" id="nav-booking"
+                class="nav-btn w-full flex items-center gap-4 px-6 py-3 text-left text-sm transition-colors duration-150 bg-[#00b06b] text-white font-medium border-l-4 border-transparent">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
+                    </path>
+                </svg>
+                Book Facility
+            </button>
+            <button onclick="navigate('party')" id="nav-party"
+                class="nav-btn w-full flex items-center gap-4 px-6 py-3 text-left text-sm transition-colors duration-150 text-gray-400 hover:bg-[#343a40] hover:text-white border-l-4 border-transparent">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z">
+                    </path>
+                </svg>
+                Join Party
+            </button>
+            <button onclick="navigate('scoreboard')" id="nav-scoreboard"
+                class="nav-btn w-full flex items-center gap-4 px-6 py-3 text-left text-sm transition-colors duration-150 text-gray-400 hover:bg-[#343a40] hover:text-white border-l-4 border-transparent">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z">
+                    </path>
+                </svg>
+                Scoreboard
+            </button>
+        </nav>
+
+        <!-- Profile Section (Bottom) -->
+        <div class="p-4 border-t border-[#3b4248]">
+            <div class="flex items-center gap-3 p-2 rounded-lg hover:bg-[#343a40] cursor-pointer transition-colors">
+                <div
+                    class="w-10 h-10 rounded-full bg-white text-gray-800 flex items-center justify-center text-sm font-bold shadow-sm">
+                    ST</div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium text-white truncate">Mahasamutr S</p>
+                    <p class="text-xs text-gray-400 truncate">B69676767</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 relative overflow-y-auto overflow-x-hidden bg-gray-50/50">
+        <!-- Abstract background shapes for UI depth -->
+        <div
+            class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-ku-light/20 rounded-full blur-[100px] z-0 pointer-events-none">
+        </div>
+        <div
+            class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-ku-neon/10 rounded-full blur-[100px] z-0 pointer-events-none">
+        </div>
+
+        <!-- KU Logo Watermark -->
+        <div class="absolute inset-0 z-0 pointer-events-none opacity-[0.15] flex items-center justify-center">
+            <img src="ku.png" alt="KU Watermark" class="w-[600px] md:w-[800px] object-contain">
+        </div>
+
+        <div class="relative z-10 p-8 max-w-6xl mx-auto h-full flex flex-col">
+
+            <!-- BOOKING VIEW -->
+            <section id="view-booking" class="view-section active flex flex-col h-full animate-fade-in">
+                <header class="mb-8">
+                    <h2 class="text-3xl font-bold text-gray-900">Book Facility</h2>
+                    <p class="text-gray-500 mt-1">Reserve a court for Badminton, Basketball, or Football.</p>
+                </header>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <!-- Sport Cards -->
+                    <div class="sport-card bento-card cursor-pointer border-2 border-transparent hover:border-ku transition-all"
+                        onclick="selectSport('Badminton', this)">
+                        <div class="h-32 bg-gray-100 rounded-lg mb-4 overflow-hidden flex items-center justify-center">
+                            <img src="bat.png" alt="Badminton" class="w-full h-full object-cover">
+                        </div>
+                        <h3 class="text-xl font-bold">Badminton</h3>
+                        <p class="text-sm text-gray-500">Indoor Courts</p>
+                    </div>
+                    <div class="sport-card bento-card cursor-pointer border-2 border-transparent hover:border-ku transition-all"
+                        onclick="selectSport('Basketball', this)">
+                        <div class="h-32 bg-gray-100 rounded-lg mb-4 overflow-hidden flex items-center justify-center">
+                            <img src="j.png" alt="Basketball" class="w-full h-full object-cover">
+                        </div>
+                        <h3 class="text-xl font-bold">Basketball</h3>
+                        <p class="text-sm text-gray-500">Outdoor/Indoor Courts</p>
+                    </div>
+                    <div class="sport-card bento-card cursor-pointer border-2 border-transparent hover:border-ku transition-all"
+                        onclick="selectSport('Football', this)">
+                        <div class="h-32 bg-gray-100 rounded-lg mb-4 overflow-hidden flex items-center justify-center">
+                            <img src="m.png" alt="Football" class="w-full h-full object-cover">
+                        </div>
+                        <h3 class="text-xl font-bold">Football</h3>
+                        <p class="text-sm text-gray-500">stadium 1</p>
+                    </div>
+                </div>
+
+                <div id="booking-details" class="hidden animate-slide-up flex-1">
+                    <h3 class="text-xl font-bold mb-4">Select Time Slot for <span id="selected-sport-label"
+                            class="text-ku"></span></h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8" id="time-slots">
+                        <!-- Generated via JS -->
+                    </div>
+
+                    <button id="btn-proceed-booking"
+                        class="w-full md:w-auto px-8 py-3 bg-ku hover:bg-ku-dark text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                        disabled onclick="openPaymentModal()">
+                        Proceed to Payment
+                    </button>
+                </div>
+            </section>
+
+            <!-- PARTY / MATCHMAKING VIEW -->
+            <section id="view-party" class="view-section hidden flex-col h-full animate-fade-in">
+                <header class="mb-8 flex justify-between items-end">
+                    <div>
+                        <h2 class="text-3xl font-bold text-gray-900">Find Party</h2>
+                        <p class="text-gray-500 mt-1">Join active parties or create your own.</p>
+                    </div>
+                    <button onclick="openCreatePartyModal()"
+                        class="px-6 py-2.5 bg-gray-900 text-white font-semibold rounded-xl hover:bg-gray-800 transition-all shadow-md">
+                        + Create Party
+                    </button>
+                </header>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 flex-1 overflow-y-auto pr-2 pb-8"
+                    id="party-feed">
+                    <!-- Party Cards generated by JS -->
+                </div>
+            </section>
+
+            <!-- SCOREBOARD VIEW -->
+            <section id="view-scoreboard" class="view-section hidden flex-col h-full animate-fade-in">
+                <header class="mb-6 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-3xl font-bold text-gray-900">Live Scoreboard</h2>
+                        <p class="text-gray-500 mt-1">Tap to increment. Auto-saves to local storage.</p>
+                    </div>
+                    <button onclick="resetScore()"
+                        class="px-5 py-2 border-2 border-gray-200 text-gray-600 font-semibold rounded-xl hover:bg-gray-100 transition-all flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        Reset Score
+                    </button>
+                </header>
+
+                <div class="flex-1 flex gap-4 md:gap-8 pb-8">
+                    <!-- RED TEAM -->
+                    <div class="flex-1 relative overflow-hidden rounded-[2rem] shadow-xl group cursor-pointer transition-transform hover:scale-[1.02]"
+                        onclick="incrementScore('red')">
+                        <div class="absolute inset-0 bg-gradient-to-br from-red-500 to-red-700"></div>
+                        <div class="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity">
+                        </div>
+                        <div class="relative h-full flex flex-col items-center justify-center p-6 text-white">
+                            <h3 class="text-2xl md:text-4xl font-bold uppercase tracking-widest text-red-100 mb-4">Red
+                                Team</h3>
+                            <div class="text-[8rem] md:text-[12rem] font-black leading-none tabular-nums select-none"
+                                id="score-red">0</div>
+                        </div>
+                    </div>
+
+                    <!-- BLUE TEAM -->
+                    <div class="flex-1 relative overflow-hidden rounded-[2rem] shadow-xl group cursor-pointer transition-transform hover:scale-[1.02]"
+                        onclick="incrementScore('blue')">
+                        <div class="absolute inset-0 bg-gradient-to-br from-blue-500 to-blue-700"></div>
+                        <div class="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity">
+                        </div>
+                        <div class="relative h-full flex flex-col items-center justify-center p-6 text-white">
+                            <h3 class="text-2xl md:text-4xl font-bold uppercase tracking-widest text-blue-100 mb-4">Blue
+                                Team</h3>
+                            <div class="text-[8rem] md:text-[12rem] font-black leading-none tabular-nums select-none"
+                                id="score-blue">0</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <!-- Payment Modal -->
+    <div id="modal-payment"
+        class="fixed inset-0 z-50 hidden items-center justify-center backdrop-blur-sm bg-gray-900/40 opacity-0 transition-opacity duration-300">
+        <div
+            class="bg-white/90 backdrop-blur-md w-full max-w-md rounded-2xl shadow-2xl p-8 transform scale-95 transition-transform duration-300 border border-gray-100">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-ku/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-ku" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z">
+                        </path>
+                    </svg>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900">Confirm Booking</h3>
+                <p class="text-gray-500 text-sm mt-1">Please review your booking details.</p>
+            </div>
+
+            <div class="bg-gray-50 p-4 rounded-xl mb-6 space-y-2 text-sm border border-gray-100">
+                <div class="flex justify-between"><span class="text-gray-500">Sport:</span> <span class="font-bold"
+                        id="checkout-sport"></span></div>
+                <div class="flex justify-between"><span class="text-gray-500">Time:</span> <span class="font-bold"
+                        id="checkout-time"></span></div>
+                <div class="flex justify-between"><span class="text-gray-500">Fee:</span> <span
+                        class="font-bold text-ku">฿50.00</span></div>
+            </div>
+
+            <div class="flex gap-3">
+                <button onclick="closeModal('modal-payment')"
+                    class="flex-1 py-3 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition-colors">Cancel</button>
+                <button onclick="openQRModal()"
+                    class="flex-1 py-3 bg-ku text-white font-bold rounded-xl hover:bg-ku-dark transition-colors shadow-lg shadow-ku/30">Pay
+                    Now</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Payment Modal -->
+    <div id="modal-qr"
+        class="fixed inset-0 z-50 hidden items-center justify-center backdrop-blur-sm bg-gray-900/40 opacity-0 transition-opacity duration-300">
+        <div
+            class="bg-white/90 backdrop-blur-md w-full max-w-sm rounded-2xl shadow-2xl p-8 transform scale-95 transition-transform duration-300 border border-gray-100 text-center">
+            <h3 class="text-2xl font-bold text-gray-900 mb-2">Scan to Pay</h3>
+            <p class="text-gray-500 text-sm mb-6">PromptPay: นาย มหาสมุทร อันดา แสงอรุณ<br>Amount: ฿ 50.00</p>
+
+            <div class="bg-white p-4 rounded-xl border border-gray-200 inline-block mb-6 shadow-sm">
+                <!-- Ensure you save your provided image as 'qr-code.png' in the same folder -->
+                <img src="qr-code.png" alt="Thai QR Payment" class="w-64 object-contain mx-auto rounded-lg"
+                    onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/d/d0/QR_code_for_mobile_English_Wikipedia.svg'">
+            </div>
+
+            <div class="flex gap-3">
+                <button onclick="closeModal('modal-qr')"
+                    class="flex-1 py-3 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition-colors">Cancel</button>
+                <button onclick="confirmBooking()"
+                    class="flex-1 py-3 bg-ku text-white font-bold rounded-xl hover:bg-ku-dark transition-colors shadow-lg shadow-ku/30">I
+                    have paid</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Party Modal -->
+    <div id="modal-party"
+        class="fixed inset-0 z-50 hidden items-center justify-center backdrop-blur-sm bg-gray-900/40 opacity-0 transition-opacity duration-300">
+        <div
+            class="bg-white/95 backdrop-blur-md w-full max-w-md rounded-2xl shadow-2xl p-8 transform scale-95 transition-transform duration-300 border border-gray-100">
+            <h3 class="text-2xl font-bold text-gray-900 mb-6">Create a Party</h3>
+
+            <form id="form-party" onsubmit="submitParty(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Sport</label>
+                    <select id="input-party-sport" required
+                        class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-ku/50 focus:border-ku transition-all">
+                        <option value="Badminton">Badminton</option>
+                        <option value="Basketball">Basketball</option>
+                        <option value="Football">Football</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Title / Note</label>
+                    <input type="text" id="input-party-title" required placeholder="อยากได้เพื่อนแบบไหนใส่เลย!"
+                        class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-ku/50 focus:border-ku transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Players Needed</label>
+                    <input type="number" id="input-party-needed" required min="1" max="20" placeholder="e.g. 2"
+                        class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-ku/50 focus:border-ku transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Time</label>
+                    <input type="time" id="input-party-time" required
+                        class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-ku/50 focus:border-ku transition-all">
+                </div>
+
+                <div class="flex gap-3 pt-4">
+                    <button type="button" onclick="closeModal('modal-party')"
+                        class="flex-1 py-3 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition-colors">Cancel</button>
+                    <button type="submit"
+                        class="flex-1 py-3 bg-gray-900 text-white font-bold rounded-xl hover:bg-black transition-colors shadow-lg">Post
+                        Party</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <div class="bg-gray-900 text-white px-6 py-3 rounded-xl shadow-2xl font-medium flex items-center gap-3">
+            <div id="toast-icon" class="w-6 h-6 rounded-full bg-ku flex items-center justify-center text-xs">✓</div>
+            <span id="toast-message">Action successful!</span>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * KU Sport Buddy - Application Logic
+         */
+
+        // --- State Management ---
+        const State = {
+            booking: {
+                sport: null,
+                time: null
+            },
+            scores: {
+                red: 0,
+                blue: 0
+            },
+            parties: []
+        };
+
+        // Initialize from LocalStorage
+        function init() {
+            // Load Scores
+            const savedScores = localStorage.getItem('ku_scores');
+            if (savedScores) {
+                State.scores = JSON.parse(savedScores);
+            }
+            updateScoreUI();
+
+            // Load Parties
+            const savedParties = localStorage.getItem('ku_parties');
+            if (savedParties) {
+                State.parties = JSON.parse(savedParties);
+            } else {
+                // Mock initial data if empty
+                State.parties = [
+                    { id: 1, sport: 'Badminton', title: 'Need 1 more for doubles', needed: 1, time: '17:00', joined: false },
+                    { id: 2, sport: 'Basketball', title: 'Casual 3v3', needed: 3, time: '18:30', joined: false }
+                ];
+                saveParties();
+            }
+            renderParties();
+
+            // Setup Time Slots
+            generateTimeSlots();
+        }
+
+        // --- Routing / Navigation ---
+        function navigate(viewId) {
+            // Update nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-[#00b06b]', 'text-white', 'font-medium');
+                btn.classList.add('text-gray-400', 'hover:bg-[#343a40]', 'hover:text-white');
+            });
+            const activeBtn = document.getElementById(`nav-${viewId}`);
+            activeBtn.classList.remove('text-gray-400', 'hover:bg-[#343a40]', 'hover:text-white');
+            activeBtn.classList.add('bg-[#00b06b]', 'text-white', 'font-medium');
+
+            // Update views
+            document.querySelectorAll('.view-section').forEach(view => {
+                view.classList.remove('active');
+            });
+            document.getElementById(`view-${viewId}`).classList.add('active');
+        }
+
+        // --- Booking Logic ---
+        function selectSport(sport, element) {
+            State.booking.sport = sport;
+            State.booking.time = null; // reset time
+
+            // UI Update
+            document.querySelectorAll('.sport-card').forEach(card => card.classList.remove('border-ku', 'ring-2', 'ring-ku/20'));
+            element.classList.add('border-ku', 'ring-2', 'ring-ku/20');
+
+            document.getElementById('selected-sport-label').textContent = sport;
+            document.getElementById('booking-details').classList.remove('hidden');
+
+            // Reset slots
+            document.querySelectorAll('.time-slot').forEach(slot => {
+                slot.classList.remove('bg-ku', 'text-white', 'border-ku');
+                slot.classList.add('bg-white', 'text-gray-700', 'border-gray-200');
+            });
+
+            updateBookingBtn();
+        }
+
+        function selectTimeSlot(time, element) {
+            State.booking.time = time;
+
+            // UI Update
+            document.querySelectorAll('.time-slot').forEach(slot => {
+                slot.classList.remove('bg-ku', 'text-white', 'border-ku');
+                slot.classList.add('bg-white', 'text-gray-700', 'border-gray-200');
+            });
+
+            element.classList.remove('bg-white', 'text-gray-700', 'border-gray-200');
+            element.classList.add('bg-ku', 'text-white', 'border-ku');
+
+            updateBookingBtn();
+        }
+
+        function updateBookingBtn() {
+            const btn = document.getElementById('btn-proceed-booking');
+            btn.disabled = !(State.booking.sport && State.booking.time);
+        }
+
+        function generateTimeSlots() {
+            const container = document.getElementById('time-slots');
+            const times = ['16:00', '17:00', '18:00', '19:00', '20:00', '21:00'];
+
+            container.innerHTML = times.map(time => `
+                <button onclick="selectTimeSlot('${time}', this)" class="time-slot py-3 rounded-xl border border-gray-200 bg-white text-gray-700 font-medium hover:border-ku/50 transition-all">
+                    ${time}
+                </button>
+            `).join('');
+        }
+
+        // --- Payment Modal ---
+        function openPaymentModal() {
+            document.getElementById('checkout-sport').textContent = State.booking.sport;
+            document.getElementById('checkout-time').textContent = State.booking.time;
+
+            const modal = document.getElementById('modal-payment');
+            modal.classList.remove('hidden');
+            // slight delay for transition
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.children[0].classList.remove('scale-95');
+            }, 10);
+        }
+
+        function openQRModal() {
+            closeModal('modal-payment');
+            setTimeout(() => {
+                const modal = document.getElementById('modal-qr');
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    modal.classList.remove('opacity-0');
+                    modal.children[0].classList.remove('scale-95');
+                }, 10);
+            }, 300);
+        }
+
+        function confirmBooking() {
+            closeModal('modal-qr');
+
+            // Mock save booking
+            let myBookings = JSON.parse(localStorage.getItem('ku_my_bookings') || '[]');
+            myBookings.push({
+                id: Date.now(),
+                sport: State.booking.sport,
+                time: State.booking.time,
+                date: new Date().toLocaleDateString()
+            });
+            localStorage.setItem('ku_my_bookings', JSON.stringify(myBookings));
+
+            showToast('Booking Confirmed! Check email for receipt.');
+
+            // Reset
+            setTimeout(() => {
+                document.getElementById('booking-details').classList.add('hidden');
+                document.querySelectorAll('.sport-card').forEach(card => card.classList.remove('border-ku', 'ring-2', 'ring-ku/20'));
+                State.booking.sport = null;
+                State.booking.time = null;
+            }, 500);
+        }
+
+
+        // --- Party Matchmaking Logic ---
+        function renderParties() {
+            const container = document.getElementById('party-feed');
+            if (State.parties.length === 0) {
+                container.innerHTML = `<div class="col-span-full text-center text-gray-500 py-12">No active parties found. Be the first to create one!</div>`;
+                return;
+            }
+
+            container.innerHTML = State.parties.map(party => `
+                <div class="bento-card flex flex-col justify-between hover:shadow-md transition-shadow">
+                    <div>
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="px-3 py-1 bg-gray-100 text-gray-700 text-xs font-bold rounded-full uppercase tracking-wider">${party.sport}</span>
+                            <span class="text-gray-500 text-sm font-semibold flex items-center gap-1">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                ${party.time}
+                            </span>
+                        </div>
+                        <h4 class="text-lg font-bold text-gray-900 mb-2 leading-snug">${party.title}</h4>
+                        <p class="text-sm text-gray-600 mb-4 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-ku" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                            Need <span class="font-bold text-gray-900">${party.needed}</span> more players
+                        </p>
+                    </div>
+                    <button onclick="toggleJoinParty(${party.id})" class="w-full py-2.5 rounded-lg font-bold transition-all ${party.joined ? 'bg-gray-200 text-gray-700 hover:bg-gray-300' : 'bg-ku/10 text-ku hover:bg-ku hover:text-white'}">
+                        ${party.joined ? 'Leave Party' : 'Join Party'}
+                    </button>
+                </div>
+            `).reverse().join('');
+        }
+
+        function openCreatePartyModal() {
+            const modal = document.getElementById('modal-party');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.children[0].classList.remove('scale-95');
+            }, 10);
+        }
+
+        function submitParty(e) {
+            e.preventDefault();
+
+            const newParty = {
+                id: Date.now(),
+                sport: document.getElementById('input-party-sport').value,
+                title: document.getElementById('input-party-title').value,
+                needed: parseInt(document.getElementById('input-party-needed').value),
+                time: document.getElementById('input-party-time').value,
+                joined: true // Creator automatically joins
+            };
+
+            State.parties.push(newParty);
+            saveParties();
+            renderParties();
+
+            closeModal('modal-party');
+            e.target.reset();
+            showToast('Party created successfully!');
+        }
+
+        function toggleJoinParty(id) {
+            const party = State.parties.find(p => p.id === id);
+            if (party) {
+                party.joined = !party.joined;
+                if (party.joined) {
+                    party.needed = Math.max(0, party.needed - 1);
+                    showToast('Joined party!');
+                } else {
+                    party.needed += 1;
+                    showToast('Left party.');
+                }
+                saveParties();
+                renderParties();
+            }
+        }
+
+        function saveParties() {
+            localStorage.setItem('ku_parties', JSON.stringify(State.parties));
+        }
+
+
+        // --- Scoreboard Logic ---
+        function incrementScore(team) {
+            State.scores[team]++;
+            updateScoreUI();
+            saveScores();
+
+            // Add pop animation
+            const el = document.getElementById(`score-${team}`);
+            el.classList.add('scale-110');
+            setTimeout(() => el.classList.remove('scale-110'), 150);
+        }
+
+        function resetScore() {
+            if (confirm('Are you sure you want to reset the scores?')) {
+                State.scores.red = 0;
+                State.scores.blue = 0;
+                updateScoreUI();
+                saveScores();
+                showToast('Scores reset to 0');
+            }
+        }
+
+        function updateScoreUI() {
+            document.getElementById('score-red').textContent = State.scores.red;
+            document.getElementById('score-blue').textContent = State.scores.blue;
+
+            // Make numbers smooth transition
+            document.getElementById('score-red').style.transition = 'transform 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+            document.getElementById('score-blue').style.transition = 'transform 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+        }
+
+        function saveScores() {
+            localStorage.setItem('ku_scores', JSON.stringify(State.scores));
+        }
+
+
+        // --- Shared Utilities ---
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.add('opacity-0');
+            modal.children[0].classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Boot up
+        window.onload = init;
+    </script>
+</body>
+
+</html>

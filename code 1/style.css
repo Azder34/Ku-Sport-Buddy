@@ -1,0 +1,66 @@
+/* Custom CSS enhancements over Tailwind */
+.bento-card {
+    @apply bg-white/70 backdrop-blur-xl border border-gray-100 rounded-2xl p-6 shadow-sm;
+}
+
+.view-section {
+    display: none;
+}
+
+.view-section.active {
+    display: flex;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.4s ease-out forwards;
+}
+
+.animate-slide-up {
+    animation: slideUp 0.4s ease-out forwards;
+}
+
+/* Modal specific */
+.modal-show {
+    display: flex !important;
+}
+
+/* Custom Scrollbar for neatness */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #094599;
+}
